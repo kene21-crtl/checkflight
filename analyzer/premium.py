@@ -21,12 +21,6 @@ Pas besoin d'un compteur séparé à maintenir en synchro.
 
 Variable d'environnement requise : SUPABASE_SERVICE_ROLE_KEY (la même que
 celle utilisée par history.py).
-
-# ---------------------------------------------------------------------------
-# ⚠️ QUOTA / PREMIUM TEMPORAIREMENT DÉSACTIVÉ (voir enforce_scan_quota
-# ci-dessous). Toute la logique d'origine est conservée en commentaire pour
-# pouvoir la réactiver facilement. Chercher "DÉSACTIVÉ TEMPORAIREMENT".
-# ---------------------------------------------------------------------------
 """
 import os
 from typing import Optional
@@ -55,27 +49,33 @@ def _service_headers(extra: Optional[dict] = None) -> dict:
     return headers
 
 
-def _is_premium(user_id: str) -> bool:
-    """Lit profiles.is_premium pour cet utilisateur. Absence de ligne = pas premium."""
+def _premium_profile(user_id: str) -> dict:
+    """
+    Lit profiles.is_premium + profiles.plan pour cet utilisateur (le plan est
+    renseigné par le webhook Stripe, voir stripe_billing.py). Absence de ligne
+    ou erreur -> considéré comme NON premium plutôt que de débloquer par erreur.
+    """
     if not _PROFILES_REST_URL or not SUPABASE_SERVICE_ROLE_KEY:
         print("[premium] Vérification du statut sautée : SUPABASE_URL et/ou "
               "SUPABASE_SERVICE_ROLE_KEY manquant(e)(s) côté serveur.")
-        return False
+        return {}
     try:
         resp = httpx.get(
             _PROFILES_REST_URL,
-            params={"id": f"eq.{user_id}", "select": "is_premium"},
+            params={"id": f"eq.{user_id}", "select": "is_premium,plan"},
             headers=_service_headers(),
             timeout=10,
         )
         resp.raise_for_status()
         rows = resp.json()
-        return bool(rows and rows[0].get("is_premium"))
+        return rows[0] if rows else {}
     except Exception as e:
-        # En cas de doute (erreur réseau, table absente...), on considère
-        # l'utilisateur comme NON premium plutôt que de débloquer par erreur.
         print(f"[premium] Echec de la lecture du profil : {e}")
-        return False
+        return {}
+
+
+def _is_premium(user_id: str) -> bool:
+    return bool(_premium_profile(user_id).get("is_premium"))
 
 
 def _count_scans(user_id: str) -> int:
@@ -104,52 +104,37 @@ def _count_scans(user_id: str) -> int:
 
 
 def get_scan_quota_status(user: AuthUser) -> dict:
-    """Retourne l'état du quota, consommé par l'endpoint /api/me du frontend.
+    """Retourne l'état du quota + du plan premium, consommé par /api/me du frontend."""
+    profile = _premium_profile(user.id)
+    is_premium = bool(profile.get("is_premium"))
+    plan = profile.get("plan") if is_premium else None
 
-    ⚠️ DÉSACTIVÉ TEMPORAIREMENT : on renvoie toujours un statut "illimité"
-    pour que le frontend n'affiche ni le badge de quota restant, ni l'écran
-    d'upsell. La vraie logique (commentée juste en dessous) reste intacte
-    pour être réactivée d'un coup en remettant ce bloc tel quel.
-    """
+    scans_used = 0 if is_premium else _count_scans(user.id)
+    limit = None if is_premium else FREE_SCAN_LIMIT
+    remaining = None if is_premium else max(0, FREE_SCAN_LIMIT - scans_used)
     return {
-        "is_premium": True,
-        "scans_used": 0,
-        "limit": None,
-        "remaining": None,
+        "is_premium": is_premium,
+        "plan": plan,
+        # Le Customer Portal Stripe ne gère que les abonnements (mensuel/annuel).
+        # Le plan à vie est un paiement unique : rien à gérer/résilier.
+        "can_manage_billing": is_premium and plan in ("monthly", "annual"),
+        "scans_used": scans_used,
+        "limit": limit,
+        "remaining": remaining,
     }
-
-    # --- Logique d'origine (désactivée temporairement) --------------------
-    # is_premium = _is_premium(user.id)
-    # scans_used = 0 if is_premium else _count_scans(user.id)
-    # limit = None if is_premium else FREE_SCAN_LIMIT
-    # remaining = None if is_premium else max(0, FREE_SCAN_LIMIT - scans_used)
-    # return {
-    #     "is_premium": is_premium,
-    #     "scans_used": scans_used,
-    #     "limit": limit,
-    #     "remaining": remaining,
-    # }
 
 
 def enforce_scan_quota(user: AuthUser) -> None:
     """
     À appeler avant de lancer une analyse. Lève une 402 Payment Required si
     l'utilisateur n'est pas premium et a déjà consommé son quota gratuit.
-
-    ⚠️ DÉSACTIVÉ TEMPORAIREMENT : plus aucune limite n'est appliquée, tout
-    le monde peut lancer autant de scans qu'il veut. Pour réactiver le
-    quota, décommenter le bloc "Logique d'origine" ci-dessous et supprimer
-    le `return` immédiat.
     """
-    return  # <-- DÉSACTIVÉ TEMPORAIREMENT : aucune limite appliquée.
-
-    # --- Logique d'origine (désactivée temporairement) --------------------
-    # status = get_scan_quota_status(user)
-    # if not status["is_premium"] and status["scans_used"] >= FREE_SCAN_LIMIT:
-    #     raise HTTPException(
-    #         status_code=402,
-    #         detail=(
-    #             f"Tu as atteint la limite de {FREE_SCAN_LIMIT} scan(s) gratuit(s). "
-    #             "Passe en Premium pour continuer à scanner tes builds."
-    #         ),
-    #     )
+    status = get_scan_quota_status(user)
+    if not status["is_premium"] and status["scans_used"] >= FREE_SCAN_LIMIT:
+        raise HTTPException(
+            status_code=402,
+            detail=(
+                f"Tu as atteint la limite de {FREE_SCAN_LIMIT} scan(s) gratuit(s). "
+                "Passe en Premium pour continuer à scanner tes builds."
+            ),
+        )

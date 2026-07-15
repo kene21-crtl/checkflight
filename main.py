@@ -15,7 +15,7 @@ load_dotenv()
 
 # ... reste des imports (fastapi, analyzer, etc.)
 
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Depends
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Depends, Request, Body
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -27,6 +27,8 @@ from analyzer import (
     get_current_user, AuthUser,
     save_scan,
     get_scan_quota_status, enforce_scan_quota,
+    create_checkout_session, create_portal_session, handle_webhook_event,
+    public_plans,
 )
 
 app = FastAPI(title="App Store Pre-Check API", version="0.1.0")
@@ -55,6 +57,69 @@ def me(user: AuthUser = Depends(get_current_user)):
     de quota restant, écran d'upsell) sans avoir à tenter un scan pour le savoir.
     """
     return get_scan_quota_status(user)
+
+
+@app.get("/api/billing/plans")
+def billing_plans():
+    """
+    Renvoie les 3 plans premium disponibles (libellé + prix affiché). Les
+    montants réels facturés sont toujours ceux configurés sur les Price Stripe
+    correspondants (STRIPE_PRICE_MONTHLY/ANNUAL/LIFETIME côté serveur) — ce
+    endpoint sert uniquement à afficher un prix cohérent dans l'UI, il ne
+    déclenche aucun paiement.
+    """
+    return public_plans()
+
+
+@app.post("/api/billing/checkout")
+def billing_checkout(
+    payload: dict = Body(...),
+    user: AuthUser = Depends(get_current_user),
+):
+    """
+    Crée une Stripe Checkout Session pour le plan demandé ("monthly", "annual"
+    ou "lifetime") et renvoie son URL. Le frontend n'a plus qu'à rediriger
+    l'utilisateur dessus (window.location.href = url).
+    """
+    plan = payload.get("plan")
+    if not plan:
+        raise HTTPException(status_code=400, detail="Le champ 'plan' est requis (monthly, annual ou lifetime).")
+    url = create_checkout_session(user, plan)
+    return {"url": url}
+
+
+@app.post("/api/billing/portal")
+def billing_portal(user: AuthUser = Depends(get_current_user)):
+    """
+    Crée une session du Stripe Customer Portal, pour qu'un abonné (mensuel ou
+    annuel) puisse gérer/résilier son abonnement ou mettre à jour sa carte.
+    Sans objet pour le plan à vie (paiement unique, rien à gérer) : le
+    frontend ne doit proposer ce bouton que si /api/me renvoie
+    can_manage_billing=true.
+    """
+    url = create_portal_session(user)
+    return {"url": url}
+
+
+@app.post("/api/billing/webhook")
+async def billing_webhook(request: Request):
+    """
+    Endpoint appelé directement par Stripe (pas par le frontend). C'est le
+    SEUL endroit qui fait autorité pour activer/désactiver le statut premium :
+    on ne fait jamais confiance à un simple "paiement terminé" côté client.
+
+    À configurer dans le Dashboard Stripe (Developers > Webhooks) sur cette
+    URL, avec au minimum les événements : checkout.session.completed,
+    customer.subscription.updated, customer.subscription.deleted.
+
+    IMPORTANT : la vérification de signature Stripe a besoin du corps brut
+    exact de la requête (pas du JSON re-sérialisé), d'où l'usage de
+    `await request.body()` plutôt que d'un paramètre Pydantic.
+    """
+    payload = await request.body()
+    sig_header = request.headers.get("stripe-signature", "")
+    handle_webhook_event(payload, sig_header)
+    return {"received": True}
 
 
 @app.post("/api/analyze")

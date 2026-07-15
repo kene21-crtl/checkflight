@@ -7,6 +7,10 @@ from .stack_guides import VALID_STACKS
 from .auth import get_current_user, AuthUser
 from .history import save_scan
 from .premium import get_scan_quota_status, enforce_scan_quota, FREE_SCAN_LIMIT
+from .stripe_billing import (
+    create_checkout_session, create_portal_session, handle_webhook_event,
+    public_plans, PLANS as STRIPE_PLANS,
+)
 
 __all__ = [
     "extract_ipa", "cleanup", "InvalidIPAError", "ExtractedApp",
@@ -17,4 +21,6 @@ __all__ = [
     "get_current_user", "AuthUser",
     "save_scan",
     "get_scan_quota_status", "enforce_scan_quota", "FREE_SCAN_LIMIT",
+    "create_checkout_session", "create_portal_session", "handle_webhook_event",
+    "public_plans", "STRIPE_PLANS",
 ]

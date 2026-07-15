@@ -89,15 +89,15 @@
   }
   .pill-nav .nav-premium-badge{
     display:inline-flex; align-items:center; gap:4px;
-    background:linear-gradient(135deg, #FFD60A, #FF9F0A);
-    color:#5C3D00; cursor:default;
+    background-color:var(--blue);
+    color:#ffffff; cursor:default;
   }
-  .pill-nav .nav-premium-badge:hover{ background:linear-gradient(135deg, #FFD60A, #FF9F0A); }
+  .pill-nav .nav-premium-badge:hover{ background-color:var(--blue); }
   .pill-nav .nav-premium-cta{
-    color:#B8770A; border-color:rgba(255,159,10,0.35);
+    color:var(--blue); border-color:rgba(0,122,255,0.35);
     display:inline-flex; align-items:center; gap:4px;
   }
-  .pill-nav .nav-premium-cta:hover{ background:rgba(255,159,10,0.1); color:#8f5c00; }
+  .pill-nav .nav-premium-cta:hover{ background:var(--blue-tint); color:#0066d6; }
 
   /* ---- Modal d'authentification ---- */
   .modal-overlay{
@@ -158,6 +158,55 @@
     background:none; border:none; color:var(--blue); font-weight:600;
     font-size:13px; cursor:pointer; padding:0 0 0 4px;
   }
+
+  /* ---- Modal de choix de plan (Stripe Checkout) ---- */
+  .plan-modal-card{ max-width:640px; padding:32px 28px 28px; }
+  .plan-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;
+    margin-top:6px;
+  }
+  @media (max-width:560px){ .plan-grid{ grid-template-columns:1fr; } }
+  .plan-option{
+    border:1.5px solid var(--separator); border-radius:16px;
+    padding:18px 16px; text-align:center; cursor:pointer;
+    background:var(--bg);
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    position:relative;
+  }
+  .plan-option:hover{ border-color:var(--blue); background:var(--blue-tint); transform:translateY(-1px); }
+  .plan-option.featured{ border-color:var(--blue); box-shadow:0 0 0 1px var(--blue) inset; }
+  .plan-badge{
+    position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+    background:var(--blue); color:#fff; font-size:10.5px; font-weight:700;
+    padding:3px 9px; border-radius:100px; letter-spacing:.02em;
+  }
+  .plan-label{ font-size:13.5px; font-weight:700; color:var(--text); margin-top:4px; }
+  .plan-price{ font-size:21px; font-weight:800; letter-spacing:-0.01em; color:var(--text); }
+  .plan-period{ font-size:11.5px; color:var(--text-secondary); }
+  .plan-cta{
+    margin-top:8px; width:100%;
+    background:var(--text); color:#fff; border:none; border-radius:10px;
+    padding:9px 10px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .plan-cta:hover{ background:#000; }
+  .plan-cta:disabled{ opacity:.6; cursor:default; }
+  .plan-modal-note{
+    margin-top:16px; font-size:12px; color:var(--text-secondary); text-align:center;
+  }
+  .plan-modal-error{
+    font-size:13px; color:#C0271B; background:var(--red-tint);
+    border-radius:10px; padding:10px 12px; margin-top:14px;
+  }
+
+  /* ---- Bandeau de retour Stripe (succès / annulation du paiement) ---- */
+  .checkout-banner{
+    max-width:640px; margin:14px auto 0; padding:12px 16px;
+    border-radius:14px; font-size:13.5px; font-weight:600;
+    display:none; align-items:center; gap:8px;
+  }
+  .checkout-banner.success{ background:var(--green-tint); color:#1c7a37; }
+  .checkout-banner.cancel{ background:var(--orange-tint); color:#8A6100; }
 
   .wrap{ max-width:640px; margin:0 auto; padding:28px 20px 0; }
 
@@ -467,7 +516,7 @@
   /* ---- Écran d'upsell quand le quota gratuit est épuisé ---- */
   .upsell-card{
     background:var(--card);
-    border:1.5px solid rgba(255,159,10,0.35);
+    border:1.5px solid var(--blue);
     border-radius:18px;
     padding:36px 24px;
     text-align:center;
@@ -477,18 +526,18 @@
     width:52px; height:52px;
     margin:0 auto 16px;
     border-radius:50%;
-    background:linear-gradient(135deg, #FFD60A, #FF9F0A);
-    color:#5C3D00;
+    background:var(--blue);
+    color:#ffffff;
     display:flex; align-items:center; justify-content:center;
     font-size:22px; font-weight:800;
   }
   .upsell-title{ font-weight:700; font-size:16px; margin-bottom:6px; }
   .upsell-sub{ color:var(--text-secondary); font-size:13.5px; margin-bottom:20px; line-height:1.45; max-width:40ch; margin-left:auto; margin-right:auto; }
   .upsell-card .cta-primary{
-    background:linear-gradient(135deg, #FFD60A, #FF9F0A); color:#5C3D00;
-    box-shadow:0 1px 2px rgba(0,0,0,0.06), 0 12px 24px rgba(255,159,10,0.28);
+    background:var(--blue); color:#ffffff;
+    box-shadow:0 1px 2px rgba(0,0,0,0.06), 0 12px 24px rgba(0,122,255,0.28);
   }
-  .upsell-card .cta-primary:hover{ box-shadow:0 1px 2px rgba(0,0,0,0.06), 0 16px 28px rgba(255,159,10,0.34); }
+  .upsell-card .cta-primary:hover{ box-shadow:0 1px 2px rgba(0,0,0,0.06), 0 16px 28px rgba(0,122,255,0.34); }
 
   .quota-hint{
     text-align:center; font-size:12.5px; color:var(--text-secondary);
@@ -679,6 +728,8 @@
   </div>
 </nav>
 
+<div class="checkout-banner" id="checkout-banner"></div>
+
 <div class="scan-layout">
   <aside class="history-sidebar" id="history-sidebar">
     <div class="hs-head">
@@ -730,6 +781,20 @@
     <div class="auth-switch">
       <span id="auth-switch-text">Pas encore de compte ?</span><button type="button" id="auth-switch-btn">Créer un compte</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="plan-modal">
+  <div class="modal-card plan-modal-card">
+    <button class="modal-close" id="plan-modal-close" aria-label="Fermer">×</button>
+    <h2 id="plan-modal-title">Passer Premium</h2>
+    <p class="modal-sub">Scans illimités, sans engagement sur le mensuel. Choisis ton plan :</p>
+    <div class="plan-grid" id="plan-grid">
+      <!-- Rempli en JS depuis GET /api/billing/plans -->
+      <div class="plan-option" style="cursor:default"><span class="plan-label">Chargement…</span></div>
+    </div>
+    <div class="plan-modal-error" id="plan-modal-error" style="display:none"></div>
+    <p class="plan-modal-note">Paiement sécurisé par Stripe. Tu seras redirigé(e) vers une page de paiement, puis renvoyé(e) ici.</p>
   </div>
 </div>
 
@@ -799,7 +864,7 @@
   // avant ce <script> avec window.SUPABASE_URL / window.SUPABASE_ANON_KEY.
   window.SUPABASE_URL = window.SUPABASE_URL || "https://osncwqljzydvldcrupar.supabase.co";
   window.SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9zbmN3cWxqenlkdmxkY3J1cGFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3OTkwNDcsImV4cCI6MjA5OTM3NTA0N30.yceQyLS0N9yDKroWt0FlcowUU6dWLrH3jAkqUV3u5LM";
-  window.APP_STORE_CHECKER_API = "__API_URL__";
+  window.APP_STORE_CHECKER_API = "__API_URL__"; // Remplacé par le script de build (ou défini dans le HTML)
 </script>
 <script>
   const API_URL = window.APP_STORE_CHECKER_API || "http://127.0.0.1:8000";
@@ -934,26 +999,27 @@
       const fullName = currentSession.user.user_metadata?.full_name || '';
       const displayName = fullName || email;
 
-      // ---------------------------------------------------------------
-      // ⚠️ BADGE / CTA PREMIUM TEMPORAIREMENT DÉSACTIVÉS : on n'affiche
-      // plus le badge "★ Premium" ni le bouton "★ Passer Premium" dans
-      // la nav, puisqu'il n'y a plus de distinction premium / gratuit.
-      // Code d'origine conservé en commentaire pour réactivation rapide.
-      // ---------------------------------------------------------------
-      // const isPremium = quotaStatus?.is_premium === true;
-      // const premiumHtml = isPremium
-      //   ? `<span class="nav-cta nav-premium-badge">★ Premium</span>`
-      //   : `<button class="nav-cta nav-cta-ghost nav-premium-cta" id="nav-premium-btn">★ Passer Premium</button>`;
-      const premiumHtml = '';
+      const isPremium = quotaStatus?.is_premium === true;
+      const canManageBilling = quotaStatus?.can_manage_billing === true;
+      const premiumHtml = isPremium
+        ? `<span class="nav-cta nav-premium-badge">★ Premium${quotaStatus.plan === 'lifetime' ? ' à vie' : ''}</span>`
+        : `<button class="nav-cta nav-cta-ghost nav-premium-cta" id="nav-premium-btn">★ Passer Premium</button>`;
+      const manageHtml = canManageBilling
+        ? `<button class="nav-cta nav-cta-ghost" id="nav-manage-billing-btn">Gérer l'abonnement</button>`
+        : '';
 
       navAuth.innerHTML =
         `<span class="nav-user" title="${escapeHtml(email)}">${escapeHtml(displayName)}</span>` +
         premiumHtml +
+        manageHtml +
         `<button class="nav-cta nav-cta-ghost" id="nav-logout-btn">Se déconnecter</button>`;
       document.getElementById('nav-logout-btn').addEventListener('click', () => supabaseClient.auth.signOut());
-      // if (!isPremium){
-      //   document.getElementById('nav-premium-btn').addEventListener('click', requestPremiumUpgrade);
-      // }
+      if (!isPremium){
+        document.getElementById('nav-premium-btn').addEventListener('click', requestPremiumUpgrade);
+      }
+      if (canManageBilling){
+        document.getElementById('nav-manage-billing-btn').addEventListener('click', openBillingPortal);
+      }
     } else {
       navAuth.innerHTML =
         `<button class="nav-cta nav-cta-ghost" id="nav-signup-btn">Inscription</button>` +
@@ -969,11 +1035,6 @@
   // C'est le backend qui fait autorité : cet appel ne sert qu'à adapter
   // l'affichage (badge, message de quota, écran d'upsell), pas à bloquer
   // quoi que ce soit — le vrai contrôle est fait dans /api/analyze.
-  //
-  // ⚠️ Côté backend, la vérification de quota (premium.py) est actuellement
-  // désactivée : /api/me renvoie donc un statut "illimité" et les blocs
-  // ci-dessous (upsell, hint de quota) ne s'affichent plus. Rien à changer
-  // ici pour réactiver : il suffit de réactiver premium.py.
   // ---------------------------------------------------------------------
   async function fetchQuotaStatus(){
     if (!currentSession){
@@ -993,11 +1054,143 @@
     syncScanGate();
   }
 
-  function requestPremiumUpgrade(){
-    // Placeholder : le vrai flux d'upgrade (paiement, etc.) sera branché
-    // dans une étape ultérieure.
-    console.log('[premium] Upgrade demandé — flux à implémenter.');
+  // ---------------------------------------------------------------------
+  // Flux Premium payant (Stripe) : ouverture du choix de plan, création
+  // d'une Checkout Session côté backend, redirection vers Stripe, puis
+  // retour sur cette page (?checkout=success|cancel) une fois payé.
+  // Le statut premium réel n'est JAMAIS activé ici côté frontend : il ne
+  // change que lorsque le webhook Stripe (backend) l'écrit en base, et
+  // fetchQuotaStatus() reflète ce qui a réellement été enregistré.
+  // ---------------------------------------------------------------------
+  const planModal = document.getElementById('plan-modal');
+  const planGridEl = document.getElementById('plan-grid');
+  const planModalError = document.getElementById('plan-modal-error');
+  let cachedPlans = null;
+
+  const PLAN_ORDER = ['monthly', 'annual', 'lifetime'];
+  const PLAN_FEATURED = 'annual';
+
+  async function requestPremiumUpgrade(){
+    if (!currentSession){
+      openAuthModal('signin', "Connecte-toi pour passer Premium.");
+      return;
+    }
+    await openPlanModal();
   }
+
+  async function openPlanModal(){
+    planModalError.style.display = 'none';
+    planModal.style.display = 'flex';
+    if (!cachedPlans){
+      try{
+        const res = await fetch(`${API_URL}/api/billing/plans`);
+        if (!res.ok) throw new Error('Réponse invalide du serveur.');
+        cachedPlans = await res.json();
+      }catch(err){
+        planGridEl.innerHTML = '';
+        planModalError.textContent = "Impossible de charger les plans pour le moment. Réessaie dans un instant.";
+        planModalError.style.display = 'block';
+        return;
+      }
+    }
+    renderPlanGrid(cachedPlans);
+  }
+
+  function closePlanModal(){ planModal.style.display = 'none'; }
+
+  function renderPlanGrid(plans){
+    planGridEl.innerHTML = PLAN_ORDER
+      .filter(key => plans[key])
+      .map(key => {
+        const p = plans[key];
+        const featured = key === PLAN_FEATURED ? ' featured' : '';
+        const badge = key === PLAN_FEATURED ? '<span class="plan-badge">Le plus populaire</span>' : '';
+        return `
+          <div class="plan-option${featured}" data-plan="${key}">
+            ${badge}
+            <div class="plan-label">${escapeHtml(p.label)}</div>
+            <div class="plan-price">${escapeHtml(p.display_price)}</div>
+            <div class="plan-period">${escapeHtml(p.display_period)}</div>
+            <button class="plan-cta" data-plan="${key}">Choisir</button>
+          </div>`;
+      }).join('');
+
+    planGridEl.querySelectorAll('[data-plan]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startCheckout(el.dataset.plan);
+      });
+    });
+  }
+
+  async function startCheckout(plan){
+    planModalError.style.display = 'none';
+    planGridEl.querySelectorAll('.plan-cta').forEach(btn => { btn.disabled = true; });
+    try{
+      const res = await fetch(`${API_URL}/api/billing/checkout`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${currentSession.access_token}`,
+        },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok){
+        throw new Error(data.detail || "Impossible de créer la session de paiement.");
+      }
+      window.location.href = data.url;
+    }catch(err){
+      planModalError.textContent = err.message || "Une erreur est survenue, réessaie.";
+      planModalError.style.display = 'block';
+      planGridEl.querySelectorAll('.plan-cta').forEach(btn => { btn.disabled = false; });
+    }
+  }
+
+  document.getElementById('plan-modal-close').addEventListener('click', closePlanModal);
+  planModal.addEventListener('click', (e) => { if (e.target === planModal) closePlanModal(); });
+
+  async function openBillingPortal(){
+    try{
+      const res = await fetch(`${API_URL}/api/billing/portal`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${currentSession.access_token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Impossible d'ouvrir la gestion d'abonnement.");
+      window.location.href = data.url;
+    }catch(err){
+      showError(err.message || "Impossible d'ouvrir la gestion d'abonnement.");
+    }
+  }
+
+  // Bandeau de retour Stripe (?checkout=success ou ?checkout=cancel dans l'URL).
+  function handleCheckoutReturn(){
+    const params = new URLSearchParams(window.location.search);
+    const checkout = params.get('checkout');
+    if (!checkout) return;
+
+    const banner = document.getElementById('checkout-banner');
+    if (checkout === 'success'){
+      banner.className = 'checkout-banner success';
+      banner.textContent = "Paiement reçu ! Ton compte passe en Premium (ça peut prendre quelques secondes).";
+      banner.style.display = 'flex';
+      // Le webhook Stripe peut arriver avec un léger décalage : on relance
+      // fetchQuotaStatus() une fois immédiatement, puis une seconde fois
+      // après un court délai pour laisser le webhook le temps d'être traité.
+      fetchQuotaStatus();
+      setTimeout(fetchQuotaStatus, 3000);
+    } else if (checkout === 'cancel'){
+      banner.className = 'checkout-banner cancel';
+      banner.textContent = "Paiement annulé. Tu peux réessayer quand tu veux.";
+      banner.style.display = 'flex';
+    }
+
+    params.delete('checkout');
+    const newUrl = window.location.pathname + (params.toString() ? `?${params}` : '') + window.location.hash;
+    window.history.replaceState({}, '', newUrl);
+  }
+  handleCheckoutReturn();
 
   // Affiche la dropzone normalement, avec un rappel du quota restant, ou la
   // remplace par un écran d'upsell si le quota gratuit est épuisé.
@@ -1006,38 +1199,25 @@
     const quotaHintEl = document.getElementById('quota-hint');
     const upsellEl = document.getElementById('upsell-card');
 
-    // -----------------------------------------------------------------
-    // ⚠️ QUOTA TEMPORAIREMENT DÉSACTIVÉ : on affiche toujours la zone de
-    // dépôt, jamais l'écran d'upsell ni le rappel de quota restant.
-    // Logique d'origine conservée en commentaire juste en dessous pour
-    // réactivation rapide (il suffit de supprimer les 3 lignes ci-dessous
-    // et de décommenter le bloc "Logique d'origine").
-    // -----------------------------------------------------------------
-    gateEl.style.display = '';
-    quotaHintEl.style.display = 'none';
-    upsellEl.style.display = 'none';
-    return;
+    if (!currentSession || !quotaStatus || quotaStatus.is_premium){
+      gateEl.style.display = '';
+      quotaHintEl.style.display = 'none';
+      upsellEl.style.display = 'none';
+      return;
+    }
 
-    // --- Logique d'origine (désactivée temporairement) -----------------
-    // if (!currentSession || !quotaStatus || quotaStatus.is_premium){
-    //   gateEl.style.display = '';
-    //   quotaHintEl.style.display = 'none';
-    //   upsellEl.style.display = 'none';
-    //   return;
-    // }
-    //
-    // if (quotaStatus.remaining <= 0){
-    //   gateEl.style.display = 'none';
-    //   quotaHintEl.style.display = 'none';
-    //   upsellEl.style.display = 'block';
-    // } else {
-    //   gateEl.style.display = '';
-    //   quotaHintEl.style.display = 'block';
-    //   quotaHintEl.textContent = quotaStatus.remaining === 1
-    //     ? "Il te reste 1 scan gratuit avant de passer en Premium."
-    //     : `Il te reste ${quotaStatus.remaining} scans gratuits avant de passer en Premium.`;
-    //   upsellEl.style.display = 'none';
-    // }
+    if (quotaStatus.remaining <= 0){
+      gateEl.style.display = 'none';
+      quotaHintEl.style.display = 'none';
+      upsellEl.style.display = 'block';
+    } else {
+      gateEl.style.display = '';
+      quotaHintEl.style.display = 'block';
+      quotaHintEl.textContent = quotaStatus.remaining === 1
+        ? "Il te reste 1 scan gratuit avant de passer en Premium."
+        : `Il te reste ${quotaStatus.remaining} scans gratuits avant de passer en Premium.`;
+      upsellEl.style.display = 'none';
+    }
   }
 
   supabaseClient.auth.onAuthStateChange((_event, session) => {
