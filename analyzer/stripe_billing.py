@@ -280,19 +280,36 @@ def handle_webhook_event(payload: bytes, sig_header: str) -> None:
     # qui doit déclencher la révocation, pas le premier échec de paiement.
 
 
+def _safe_get(obj, key: str, default=None):
+    """
+    Accès type dict.get() qui fonctionne aussi bien si `obj` est un dict
+    Python classique qu'un objet Stripe (StripeObject). Certaines versions
+    de la librairie stripe exposent __getitem__ (obj["clé"]) mais PAS .get(),
+    ce qui fait planter un simple obj.get("clé") avec une AttributeError.
+    On passe donc systématiquement par l'indexation + try/except plutôt que
+    par .get(), pour rester compatible quelle que soit la version installée.
+    """
+    try:
+        value = obj[key]
+        return value if value is not None else default
+    except (KeyError, TypeError, AttributeError):
+        return default
+
+
 def _handle_checkout_completed(session_obj: dict) -> None:
-    user_id = session_obj.get("client_reference_id") or (session_obj.get("metadata") or {}).get("supabase_user_id")
+    metadata = _safe_get(session_obj, "metadata", {}) or {}
+    user_id = _safe_get(session_obj, "client_reference_id") or _safe_get(metadata, "supabase_user_id")
     if not user_id:
         print("[stripe_billing] checkout.session.completed sans supabase_user_id identifiable, ignoré.")
         return
 
-    plan = (session_obj.get("metadata") or {}).get("plan", "unknown")
+    plan = _safe_get(metadata, "plan", "unknown")
     fields = {
         "is_premium": True,
         "plan": plan,
-        "stripe_customer_id": session_obj.get("customer"),
+        "stripe_customer_id": _safe_get(session_obj, "customer"),
     }
-    subscription_id = session_obj.get("subscription")
+    subscription_id = _safe_get(session_obj, "subscription")
     if subscription_id:
         fields["stripe_subscription_id"] = subscription_id
 
@@ -300,14 +317,15 @@ def _handle_checkout_completed(session_obj: dict) -> None:
 
 
 def _handle_subscription_status_change(subscription_obj: dict) -> None:
-    status = subscription_obj.get("status")  # active, trialing, past_due, unpaid, canceled, incomplete_expired...
-    customer_id = subscription_obj.get("customer")
+    status = _safe_get(subscription_obj, "status")  # active, trialing, past_due, unpaid, canceled, incomplete_expired...
+    customer_id = _safe_get(subscription_obj, "customer")
 
-    user_id = (subscription_obj.get("metadata") or {}).get("supabase_user_id")
+    metadata = _safe_get(subscription_obj, "metadata", {}) or {}
+    user_id = _safe_get(metadata, "supabase_user_id")
     if not user_id:
         user_id = _find_user_id_by_customer(customer_id)
     if not user_id:
-        print(f"[stripe_billing] Impossible d'associer la subscription {subscription_obj.get('id')} à un utilisateur.")
+        print(f"[stripe_billing] Impossible d'associer la subscription {_safe_get(subscription_obj, 'id')} à un utilisateur.")
         return
 
     # 'active'/'trialing' -> premium actif. Tout le reste (past_due persistant,
@@ -316,5 +334,5 @@ def _handle_subscription_status_change(subscription_obj: dict) -> None:
     is_active = status in ("active", "trialing")
     _upsert_profile(user_id, {
         "is_premium": is_active,
-        "stripe_subscription_id": subscription_obj.get("id"),
+        "stripe_subscription_id": _safe_get(subscription_obj, "id"),
     })
