@@ -31,7 +31,7 @@ from analyzer import (
     public_plans,
 )
 
-app = FastAPI(title="App Store Pre-Check API", version="0.1.0")
+app = FastAPI(title="Limule API", version="0.1.0")
 
 # En prod, restreindre allow_origins au domaine du frontend réel.
 app.add_middleware(
